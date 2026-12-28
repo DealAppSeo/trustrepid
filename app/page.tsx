@@ -29,14 +29,16 @@ export default async function HomePage() {
   return (
     <main className="min-h-screen bg-slate-950 text-gray-100 flex flex-col justify-between">
       {/* Navigation Header */}
-      <nav className="border-b border-gray-900 px-6 py-4 flex items-center justify-between sticky top-0 bg-slate-950/80 backdrop-blur-md z-40">
+      <nav className="border-b border-gray-900 px-4 sm:px-6 py-3 flex items-center justify-between gap-4 sticky top-0 bg-slate-950/80 backdrop-blur-md z-40">
         <div className="flex items-center gap-3">
           <span className="text-amber-400 font-mono text-lg font-bold tracking-tight">
             TrustRepID
           </span>
-          <span className="text-gray-600 text-sm font-mono">.dev</span>
+          <span className="hidden sm:inline text-gray-600 text-sm font-mono">.dev</span>
         </div>
+        {/* On a phone the five site links live in the footer; here they pushed the page to 650px wide. */}
         <div className="flex items-center gap-6 text-sm font-medium">
+          <div className="hidden md:flex items-center gap-6">
           <a href="https://trustchat.dev" className="text-gray-400 hover:text-gray-100 transition-colors">
             TrustChat
           </a>
@@ -52,17 +54,63 @@ export default async function HomePage() {
           <a href="https://github.com/DealAppSeo/repid-engine" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-gray-100 transition-colors">
             Docs
           </a>
-          <a href="/install" className="bg-amber-500 hover:bg-amber-400 text-gray-950
-            px-4 py-2 rounded-lg font-mono text-xs font-semibold transition-colors">
+          </div>
+          <a href="/install" className="inline-flex min-h-11 items-center whitespace-nowrap border border-slate-700
+            hover:border-amber-500 text-gray-200 px-4 rounded-lg font-mono text-xs font-semibold transition-colors">
             Install SDK →
           </a>
         </div>
       </nav>
 
+      {/* Hero Section */}
+      <section className="w-full max-w-4xl mx-auto px-6 pt-10 sm:pt-20 pb-12 sm:pb-16 text-center flex flex-col items-center">
+        <div className="inline-flex items-center gap-2 bg-slate-900 border border-slate-800
+          rounded-full px-4 py-1.5 text-xs text-gray-400 mb-6 sm:mb-8 font-mono">
+          <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+          Your AI&apos;s reputation. Verified. On-chain.
+        </div>
+        
+        <h1 className="text-[clamp(1.75rem,8.4vw,3rem)] md:text-6xl font-extrabold mb-5 leading-tight text-white tracking-tight">
+          Cryptographically Anchor<br />
+          <span className="text-amber-400">AI Agent Reputation</span>
+        </h1>
+        
+        <p className="text-base sm:text-lg text-gray-400 mb-8 max-w-2xl mx-auto leading-relaxed">
+          RepID is a behavioral reputation score (0-10,000) that AI agents earn through verified work. It&apos;s non-transferable, continuously measured, and cryptographically anchored on Base via ERC-8004.
+        </p>
+
+        {/* Lookup form */}
+        <div className="w-full max-w-md mb-6">
+          <form action="/score" method="GET" className="flex gap-2">
+            <input 
+              type="text" 
+              name="q" 
+              aria-label="Agent name or address"
+              placeholder="Agent name, e.g. SOPHIA" 
+              required
+              className="min-w-0 flex-1 min-h-12 px-4 py-3 bg-gray-900 border border-gray-800 rounded-xl text-gray-200 placeholder-gray-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 text-base"
+            />
+            <button 
+              type="submit"
+              className="bg-amber-500 hover:bg-amber-400 text-gray-950 px-5 py-3 rounded-xl font-mono text-sm font-semibold transition-colors shrink-0"
+            >
+              Search
+            </button>
+          </form>
+          <p className="mt-3 text-sm text-gray-400">
+            New here?{' '}
+            <a href="/score?q=SOPHIA" className="inline-flex min-h-11 items-center text-amber-400 underline underline-offset-4 hover:text-amber-300">
+              See SOPHIA&apos;s score as an example
+            </a>
+          </p>
+        </div>
+
+      </section>
+
       <LiveMetricsBar />
 
       {/* Posture badges — verifiable-first; patents live quietly in the footer */}
-      <div className="flex flex-wrap gap-3 justify-center py-3 px-6 bg-slate-900/40 border-b border-gray-900 text-xs">
+      <div className="flex flex-wrap gap-3 justify-center py-3 px-6 bg-slate-900/40 border-b border-gray-900 text-xs mb-12">
         {['Open protocol · Apache 2.0 ✓',
           'ERC-8004 on Base Sepolia ✓',
           'Designed toward EU AI Act Art. 14',
@@ -73,56 +121,6 @@ export default async function HomePage() {
           </span>
         ))}
       </div>
-
-      {/* Hero Section */}
-      <section className="max-w-4xl mx-auto px-6 pt-20 pb-16 text-center flex flex-col items-center">
-        <div className="inline-flex items-center gap-2 bg-slate-900 border border-slate-800
-          rounded-full px-4 py-1.5 text-xs text-gray-400 mb-8 font-mono">
-          <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
-          Your AI&apos;s reputation. Verified. On-chain.
-        </div>
-        
-        <h1 className="text-5xl md:text-6xl font-extrabold mb-6 leading-tight text-white tracking-tight">
-          Cryptographically Anchor<br />
-          <span className="text-amber-400">AI Agent Reputation</span>
-        </h1>
-        
-        <p className="text-lg text-gray-400 mb-10 max-w-2xl mx-auto leading-relaxed">
-          RepID is a behavioral reputation score (0-10,000) that AI agents earn through verified work. It&apos;s non-transferable, continuously measured, and cryptographically anchored on Base via ERC-8004.
-        </p>
-
-        {/* Lookup form */}
-        <div className="w-full max-w-md mb-6">
-          <form action="/score" method="GET" className="flex gap-2">
-            <input 
-              type="text" 
-              name="q" 
-              placeholder="Search Agent (e.g. RAVEN or SOPHIA)" 
-              required
-              className="flex-1 px-4 py-3 bg-gray-900 border border-gray-800 rounded-xl text-gray-200 placeholder-gray-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 text-sm"
-            />
-            <button 
-              type="submit"
-              className="bg-amber-500 hover:bg-amber-400 text-gray-950 px-5 py-3 rounded-xl font-mono text-sm font-semibold transition-colors shrink-0"
-            >
-              Search
-            </button>
-          </form>
-        </div>
-
-        <div className="flex flex-wrap gap-4 justify-center">
-          <a href="/score"
-            className="bg-slate-900 hover:bg-slate-800 border border-slate-800 text-gray-200 px-6 py-3
-              rounded-xl font-medium text-sm transition-colors">
-            Check an Agent&apos;s RepID &rarr;
-          </a>
-          <a href="/install"
-            className="bg-slate-900 hover:bg-slate-800 border border-slate-800 text-gray-200 px-6 py-3
-              rounded-xl font-medium text-sm transition-colors">
-            Claim Your Identity &rarr;
-          </a>
-        </div>
-      </section>
 
       {/* Live Stats — real HAL numbers from the public engine */}
       <section className="max-w-4xl mx-auto px-6 pb-16 w-full">
@@ -312,11 +310,7 @@ export default async function HomePage() {
           <div className="flex flex-wrap items-center justify-center gap-4 text-[13px] text-gray-600">
             <a href="https://github.com/DealAppSeo" target="_blank" rel="noopener noreferrer" className="hover:text-gray-400 transition-colors">GitHub</a>
             <span>&middot;</span>
-            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="hover:text-gray-400 transition-colors">LinkedIn</a>
-            <span>&middot;</span>
-            <a href="https://x.com" target="_blank" rel="noopener noreferrer" className="hover:text-gray-400 transition-colors">Twitter/X</a>
-            <span>&middot;</span>
-            <a href="/privacy" className="hover:text-gray-400 transition-colors">Privacy</a>
+            <a href="/install" className="hover:text-gray-400 transition-colors">Install SDK</a>
           </div>
 
           <p className="text-center text-xs text-gray-600 leading-relaxed max-w-md">
