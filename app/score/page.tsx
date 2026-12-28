@@ -95,18 +95,18 @@ export default function ScorePage() {
 
   return (
     <main className="min-h-screen bg-gray-950 text-gray-100">
-      <nav className="border-b border-gray-800 px-6 py-4 flex items-center justify-between">
+      <nav className="border-b border-gray-800 px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
         <a href="/" className="text-amber-400 font-mono text-lg font-bold">
-          TrustRepID<span className="text-gray-500">.dev</span>
+          TrustRepID<span className="hidden sm:inline text-gray-500">.dev</span>
         </a>
-        <div className="flex items-center gap-6 text-sm">
-          <a href="/leaderboard" className="text-gray-400 hover:text-gray-100">Leaderboard</a>
+        <div className="flex items-center gap-3 sm:gap-6 text-sm">
+          <a href="/leaderboard" className="max-[374px]:hidden text-gray-400 hover:text-gray-100">Leaderboard</a>
           <a href="/install" className="bg-amber-500 hover:bg-amber-400 text-gray-950
-            px-4 py-2 rounded font-mono text-sm font-medium">Install SDK →</a>
+            whitespace-nowrap px-3 sm:px-4 py-2 rounded font-mono text-sm font-medium">Install SDK →</a>
         </div>
       </nav>
 
-      <div className="max-w-3xl mx-auto px-6 pt-16 pb-24">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 sm:pt-16 pb-24">
         <h1 className="text-3xl font-bold mb-2">Score an Agent</h1>
         <p className="text-gray-500 text-sm mb-8 font-mono">
           Enter an agent name, UUID, or ERC-8004 address
@@ -120,15 +120,16 @@ export default function ScorePage() {
             onChange={e => setQuery(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && search()}
             placeholder="SOPHIA · trinity-shofet · UUID · 0x8004..."
-            className="flex-1 bg-gray-900 border border-gray-700 rounded-lg px-4 py-3
-              font-mono text-sm text-gray-200 placeholder-gray-600
+            aria-label="Agent name, UUID or ERC-8004 address"
+            className="min-w-0 flex-1 bg-gray-900 border border-gray-700 rounded-lg px-4 py-3
+              font-mono text-base text-gray-200 placeholder-gray-600
               focus:outline-none focus:border-amber-500"
           />
           <button
             onClick={search}
             disabled={loading}
             className="bg-amber-500 hover:bg-amber-400 disabled:opacity-50
-              text-gray-950 px-6 py-3 rounded-lg font-mono font-medium transition-colors"
+              whitespace-nowrap text-gray-950 px-4 sm:px-6 py-3 rounded-lg font-mono font-medium transition-colors"
           >
             {loading ? '...' : 'Score →'}
           </button>
@@ -137,13 +138,13 @@ export default function ScorePage() {
         {/* Quick picks */}
         <div className="flex gap-2 mb-8 flex-wrap">
           {['SOPHIA', 'NEXUS', 'trinity-shofet', 'trinity-veritas'].map(name => (
-            <button key={name}
-              onClick={() => { setQuery(name); }}
-              className="px-3 py-1 rounded border border-gray-700 text-xs
+            <a key={name}
+              href={`/score?q=${name}`}
+              className="inline-flex min-h-11 items-center px-3 rounded border border-gray-700 text-xs
                 font-mono text-gray-400 hover:border-gray-500 hover:text-gray-200
                 transition-colors">
               {name}
-            </button>
+            </a>
           ))}
         </div>
 
@@ -182,7 +183,8 @@ export default function ScorePage() {
                   style={{ width: `${(agent.current_repid / 10000) * 100}%` }}
                 />
               </div>
-              <div className="grid grid-cols-2 gap-4 text-sm">
+              {/* The public score endpoint sends no activity or date; show them only when known. */}
+              {agent.last_updated && <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                   <span className="text-gray-500 font-mono text-xs">Activity (30d)</span>
                   <div className="font-mono font-medium">{agent.activity_30d} actions</div>
@@ -193,11 +195,11 @@ export default function ScorePage() {
                     {new Date(agent.last_updated).toLocaleString()}
                   </div>
                 </div>
-              </div>
+              </div>}
             </div>
 
-            {/* ZKP Disclosure */}
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+            {/* ZKP Disclosure: shown only when the engine returns one (it needs a key). */}
+            {disclosure && <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-mono font-medium text-gray-300 text-sm">
                   ZKP Disclosure
@@ -237,20 +239,15 @@ export default function ScorePage() {
                     ))}
                 </div>
               )}
-            </div>
+            </div>}
 
-            {/* Event History */}
-            <div className="bg-gray-900 border border-gray-800 rounded-lg overflow-hidden">
+            {/* Event History: an empty list here means "not public", not "no events". */}
+            {history.length > 0 && <div className="bg-gray-900 border border-gray-800 rounded-lg overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-800">
                 <h3 className="font-mono font-medium text-gray-300 text-sm">
                   Event History (last {Math.min(history.length, 10)})
                 </h3>
               </div>
-              {history.length === 0 ? (
-                <div className="px-5 py-6 text-gray-600 text-sm font-mono text-center">
-                  No events yet
-                </div>
-              ) : (
                 <div className="divide-y divide-gray-800">
                   {history.slice(0, 10).map(event => (
                     <div key={event.id}
@@ -279,8 +276,7 @@ export default function ScorePage() {
                     </div>
                   ))}
                 </div>
-              )}
-            </div>
+            </div>}
 
             {/* Tier explainer */}
             <details className="bg-gray-900 border border-gray-800 rounded-lg">
