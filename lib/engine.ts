@@ -116,7 +116,9 @@ export async function getAgents(limit = 20): Promise<Agent[]> {
 
 /**
  * Basic agent score + tier from the PUBLIC /api/v1/repid/:id (accepts a
- * name, UUID, or address; 404s cleanly for unknown). The old /agents/:id
+ * name, UUID, or address). The score arrives as `score`; an unknown agent is a
+ * 200 with score "NOT_CHECKED", which is not a number, so it returns null here.
+ * Checked live 2026-12-28. The old /agents/:id
  * was auth-gated (401 → "Agent not found" for everyone). The richer
  * per-agent endpoints (history/badges/ethics/zkp) remain auth-gated and
  * return empty — the pages degrade gracefully.
@@ -127,14 +129,15 @@ export async function getAgent(id: string): Promise<Agent | null> {
       { cache: 'no-store' });
     if (!res.ok) return null;
     const d = await res.json();
-    if (d?.repid_score == null && d?.current_repid == null) return null;
+    const score = d?.score ?? d?.repid_score ?? d?.current_repid;
+    if (typeof score !== 'number' || !Number.isFinite(score)) return null;
     return {
       id: String(d.agent_id ?? id),
       agent_name: String(d.agent_name ?? id), // preserve what was searched
-      current_repid: Number(d.repid_score ?? d.current_repid ?? 0),
-      tier: (d.tier as Tier) ?? 'PROBATIONARY',
+      current_repid: score,
+      tier: d.tier in TIER_COLORS ? (d.tier as Tier) : 'PROBATIONARY',
       activity_30d: Number(d.activity_30d ?? 0),
-      last_updated: String(d.last_updated ?? ''),
+      last_updated: String(d.last_updated ?? ''), // '' = not sent by this endpoint
       erc8004_address: String(d.erc8004_address ?? d.erc8004_token_id ?? ''),
     };
   } catch { return null; }
